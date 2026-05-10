@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APK Forge</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080808; --s1: #101010; --s2: #181818; --s3: #222;
+  --border: #2a2a2a; --accent: #f97316; --accent-dim: rgba(249,115,22,0.15);
+  --green: #22d3a0; --green-dim: rgba(34,211,160,0.12);
+  --red: #f43f5e; --blue: #38bdf8; --yellow: #fbbf24;
+  --text: #d4d4d4; --muted: #525252;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; }
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px);
+}
+.wrap { max-width:740px; margin:0 auto; padding:0 20px 80px; }
+
+header { padding:44px 0 32px; border-bottom:1px solid var(--border); margin-bottom:32px; }
+.brand { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+.brand-icon { width:46px;height:46px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0; }
+h1 { font-family:var(--mono); font-size:24px; font-weight:700; color:#fff; }
+.sub { font-size:12px; color:var(--muted); font-family:var(--mono); }
+.flow { display:flex; gap:0; flex-wrap:wrap; margin-top:16px; align-items:center; }
+.flow-step { font-size:11px; color:var(--muted); font-family:var(--mono); display:flex; align-items:center; gap:6px; }
+.flow-dot { width:5px;height:5px;background:var(--accent);border-radius:50%; }
+.flow-arr { margin:0 8px; color:var(--border); }
+
+.sec { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+.sec::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.card { background:var(--s1); border:1px solid var(--border); border-radius:10px; padding:22px; margin-bottom:20px; }
+
+.mode-row { display:flex; background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:3px; gap:3px; margin-bottom:18px; }
+.mode-btn { flex:1; padding:8px; border:none; border-radius:5px; background:transparent; color:var(--muted); font-family:var(--mono); font-size:12px; font-weight:600; cursor:pointer; transition:all .15s; }
+.mode-btn.on { background:var(--s3); color:var(--accent); border:1px solid var(--border); }
+
+.field { margin-bottom:14px; }
+.field:last-child { margin-bottom:0; }
+label { display:block; font-size:10px; font-family:var(--mono); color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
+input[type=text], textarea, select, input[type=file] {
+  width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text);
+  font-family:var(--mono); font-size:13px; padding:9px 12px; border-radius:6px; outline:none;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-dim); }
+textarea { resize:vertical; min-height:110px; line-height:1.6; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:500px){ .row2 { grid-template-columns:1fr; } }
+
+.icon-preview-area { display:flex; align-items:center; gap:16px; margin-top:5px; margin-bottom:10px; flex-wrap:wrap; }
+.icon-preview { width:52px; height:52px; background:var(--s2); border:1px solid var(--border); border-radius:12px; display:flex; align-items:center; justify-content:center; }
+.icon-note { font-size:10px; font-family:var(--mono); color:var(--muted); background:var(--s2); padding:6px 10px; border-radius:6px; }
+
+#build-btn {
+  width:100%; padding:14px; background:var(--accent); border:none; border-radius:8px;
+  color:#000; font-family:var(--mono); font-size:15px; font-weight:700; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+#build-btn:disabled { opacity:.35; cursor:not-allowed; }
+
+#terminal-wrap { display:none; margin-top:26px; }
+.terminal { background:#020202; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.term-bar { background:var(--s2); border-bottom:1px solid var(--border); padding:9px 14px; display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; }
+.dots { display:flex; gap:5px; }
+.dots span { width:10px;height:10px;border-radius:50%; }
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+#log { padding:14px 16px; max-height:320px; overflow-y:auto; font-family:var(--mono); font-size:12px; line-height:2; }
+.l-info{color:#666}.l-ok{color:var(--green)}.l-err{color:var(--red)}.l-hi{color:var(--accent)}.l-url{color:var(--blue)}
+.log-row { display:flex; gap:10px; }
+.log-ts { color:#2a2a2a; font-size:10px; }
+
+#result { display:none; margin-top:18px; background:var(--green-dim); border:1px solid var(--green); border-radius:10px; padding:22px; }
+.res-title { font-family:var(--mono); font-size:14px; font-weight:700; color:var(--green); margin-bottom:18px; }
+.res-steps { display:flex; flex-direction:column; gap:13px; }
+.rs { display:flex; gap:12px; align-items:flex-start; }
+.rs-n { width:22px;height:22px;background:var(--green);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700; }
+.rs-t { font-size:13px; line-height:1.7; }
+.rs-t a { color:var(--blue); font-family:var(--mono); font-size:12px; }
+.btn-open { margin-top:16px; width:100%; padding:11px; background:transparent; border:1px solid var(--green); border-radius:7px; color:var(--green); font-family:var(--mono); font-size:13px; font-weight:600; cursor:pointer; }
+
+#err { display:none; margin-top:18px; background:rgba(244,63,94,.08); border:1px solid var(--red); border-radius:10px; padding:18px; font-family:var(--mono); font-size:12px; color:var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">⚒️</div>
+    <div>
+      <h1>APK Forge</h1>
+      <div class="sub">HTML / URL → Android APK · powered by GitHub Actions</div>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="flow-step"><span class="flow-dot"></span>Isi form</div>
+    <span class="flow-arr">→</span>
+    <div class="flow-step"><span class="flow-dot"></span>Auto push ke GitHub</div>
+    <span class="flow-arr">→</span>
+    <div class="flow-step"><span class="flow-dot"></span>GitHub compile APK</div>
+    <span class="flow-arr">→</span>
+    <div class="flow-step"><span class="flow-dot"></span>Download APK ✓</div>
+  </div>
+</header>
+
+<div class="sec">01 — Konfigurasi Aplikasi</div>
+<div class="card">
+  <div class="mode-row">
+    <button class="mode-btn on" onclick="setMode('url')">🌐 URL Website</button>
+    <button class="mode-btn" onclick="setMode('html')">📄 HTML Code</button>
+  </div>
+  <div id="url-wrap" class="field">
+    <label>URL Website</label>
+    <input type="text" id="url" placeholder="https://example.com" />
+  </div>
+  <div id="html-wrap" class="field" style="display:none">
+    <label>Kode HTML</label>
+    <textarea id="html" placeholder="<!DOCTYPE html>&#10;<html><body><h1>Halo!</h1></body></html>"></textarea>
+  </div>
+  
+  <div class="field">
+    <label>Icon Aplikasi (Opsional)</label>
+    <div class="icon-preview-area">
+      <div class="icon-preview" id="iconPreview">🖼️</div>
+      <div class="icon-note">PNG/JPG/WEBP · 512x512px</div>
+    </div>
+    <input type="file" id="iconFile" accept="image/png,image/jpeg,image/jpg,image/webp" />
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label>Nama Aplikasi</label>
+      <input type="text" id="app-name" value="MyWebApp" />
+    </div>
+    <div class="field">
+      <label>Package Name</label>
+      <input type="text" id="pkg" value="com.myapp.webview" />
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Versi</label>
+      <input type="text" id="ver" value="1.0.0" />
+    </div>
+    <div class="field">
+      <label>Min Android</label>
+      <select id="minsdk">
+        <option value="21">5.0 (API 21)</option>
+        <option value="23">6.0 (API 23)</option>
+        <option value="24" selected>7.0 (API 24)</option>
+        <option value="26">8.0 (API 26)</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Nama Repository GitHub</label>
+    <input type="text" id="repo-name" value="my-apk-build" />
+  </div>
+</div>
+
+<button id="build-btn" onclick="startBuild()">⚡ BUILD APK SEKARANG</button>
+
+<div id="terminal-wrap">
+  <div class="terminal">
+    <div class="term-bar">
+      <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+      <span>APK Forge · Build Log</span>
+    </div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<div id="result">
+  <div class="res-title">✅ Project berhasil di-push!</div>
+  <div class="res-steps">
+    <div class="rs"><div class="rs-n">1</div><div class="rs-t">Buka GitHub Actions: <a id="actions-link" href="#" target="_blank">#</a></div></div>
+    <div class="rs"><div class="rs-n">2</div><div class="rs-t">Tunggu workflow selesai (~3-5 menit)</div></div>
+    <div class="rs"><div class="rs-n">3</div><div class="rs-t">Download APK dari Artifacts</div></div>
+  </div>
+  <button class="btn-open" id="open-btn">🔗 Buka GitHub Actions</button>
+</div>
+
+<div id="err"></div>
+
+</div>
+
+<script>
+let mode = 'url';
+let selectedIconBase64 = null;
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) =>
+    b.classList.toggle('on', (m==='url'&&i===0)||(m==='html'&&i===1)));
+  document.getElementById('url-wrap').style.display = m==='url' ? '' : 'none';
+  document.getElementById('html-wrap').style.display = m==='html' ? '' : 'none';
+}
+
+document.getElementById('iconFile').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) { selectedIconBase64 = null; document.getElementById('iconPreview').innerHTML = '🖼️'; return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    selectedIconBase64 = ev.target.result;
+    document.getElementById('iconPreview').innerHTML = '<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">';
+  };
+  reader.readAsDataURL(file);
+});
+
+function ts() { return new Date().toLocaleTimeString('id-ID',{hour12:false}); }
+function log(msg, cls='l-info') {
+  const el = document.getElementById('log');
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `<span class="log-ts">${ts()}</span><span class="${cls}">${msg}</span>`;
+  el.appendChild(row);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function startBuild() {
+  const appName = document.getElementById('app-name').value.trim();
+  const pkg = document.getElementById('pkg').value.trim();
+  const ver = document.getElementById('ver').value.trim();
+  const minSdk = document.getElementById('minsdk').value;
+  const repoName = document.getElementById('repo-name').value.trim().replace(/\s+/g,'-');
+  const sourceValue = mode==='url' ? document.getElementById('url').value.trim() : document.getElementById('html').value.trim();
+
+  if (!appName) return alert('Masukkan nama aplikasi');
+  if (!pkg.includes('.')) return alert('Package name tidak valid');
+  if (!repoName) return alert('Masukkan nama repository');
+  if (!sourceValue) return alert(mode==='url' ? 'Masukkan URL' : 'Masukkan kode HTML');
+
+  document.getElementById('build-btn').disabled = true;
+  document.getElementById('build-btn').textContent = '⏳ Building...';
+  document.getElementById('terminal-wrap').style.display = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('err').style.display = 'none';
+  document.getElementById('log').innerHTML = '';
+
+  log('Menghubungi server...', 'l-hi');
+
+  try {
+    const res = await fetch('/.netlify/functions/github-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appName, pkg, ver, minSdk, sourceType: mode, sourceValue, repoName, iconBase64: selectedIconBase64 })
+    });
+
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+
+    log('✓ Repository dibuat: ' + data.repoName, 'l-ok');
+    log('✓ File berhasil di-push ke GitHub', 'l-ok');
+    log('✓ GitHub Actions trigger', 'l-ok');
+    log('🔗 ' + data.actionsUrl, 'l-url');
+
+    document.getElementById('actions-link').href = data.actionsUrl;
+    document.getElementById('actions-link').textContent = data.actionsUrl;
+    document.getElementById('open-btn').onclick = () => window.open(data.actionsUrl, '_blank');
+    document.getElementById('result').style.display = '';
+
+  } catch (err) {
+    log('✗ ERROR: ' + err.message, 'l-err');
+    const errEl = document.getElementById('err');
+    errEl.style.display = '';
+    errEl.innerHTML = '<b>❌ Gagal:</b> ' + err.message + '<br><br>Pastikan GITHUB_TOKEN sudah diset di Netlify Environment Variables';
+  }
+
+  document.getElementById('build-btn').disabled = false;
+  document.getElementById('build-btn').textContent = '⚡ BUILD APK SEKARANG';
+}
+</script>
+</body>
+  </html>
